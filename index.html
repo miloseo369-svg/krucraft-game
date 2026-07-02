@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Krucraft • เก่งสูตรคูณ คิดสนุก แม่ 2–12</title>
-<meta name="description" content="เกมฝึกสูตรคูณแม่ 2–12 สำหรับเด็ก เล่นได้บนมือถือและคอมพิวเตอร์ พร้อมโหมดแตะและโหมดกล้อง">
+<title>Krucraft • คิดเลขสนุก + - × ÷</title>
+<meta name="description" content="เกมฝึกคิดเลข + - × ÷ สำหรับเด็ก เล่นได้บนมือถือและคอมพิวเตอร์ พร้อมโหมดแตะและโหมดกล้อง">
 <meta name="theme-color" content="#6d4bd6">
-<meta property="og:title" content="Krucraft • เก่งสูตรคูณ คิดสนุก">
-<meta property="og:description" content="ฝึกท่องสูตรคูณแม่ 2–12 แบบเกม ตอบให้ไว เก็บคะแนน ทำสถิติใหม่">
+<meta property="og:title" content="Krucraft • คิดเลขสนุก + - × ÷">
+<meta property="og:description" content="ฝึกบวก ลบ คูณ หาร แบบเกม ตอบให้ไว เก็บคะแนน ทำสถิติใหม่">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,12 +99,19 @@
   .mbtn.sel{background:#dff6ff; color:var(--ink); box-shadow:0 4px 0 #9fdcf0; outline:3px solid #55c7f0}
   .note{font-size:13px; line-height:1.45; color:var(--ink-soft); margin-top:10px}
   .settings{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px}
+  .ops{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:10px}
   .sbtn{
     font-family:'Kanit'; font-weight:700; font-size:15px; padding:10px 6px; border:none; border-radius:14px;
     cursor:pointer; background:#f2f2fa; color:var(--ink-soft); box-shadow:0 3px 0 #d8d8ea;
     min-width:0;
   }
   .sbtn.sel{background:var(--gold); color:var(--ink); box-shadow:0 3px 0 var(--gold-d)}
+  .opbtn{
+    font-family:'Kanit'; font-weight:800; font-size:24px; padding:11px 4px; border:none; border-radius:16px;
+    cursor:pointer; background:#f2f2fa; color:var(--ink); box-shadow:0 4px 0 #d8d8ea; min-width:0;
+  }
+  .opbtn.all{font-size:18px}
+  .opbtn.sel{background:linear-gradient(180deg,#ffe680,#ffd23f); box-shadow:0 4px 0 var(--gold-d)}
 
   .cta{
     margin-top:16px; width:100%; font-family:'Kanit'; font-weight:800; font-size:22px; color:var(--ink);
@@ -210,6 +217,8 @@
     .banner h1{font-size:26px}
     .tables{grid-template-columns:repeat(3,minmax(0,1fr))}
     .tbtn.all{grid-column:span 3}
+    .ops{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .opbtn.all{grid-column:span 4}
     .modes{grid-template-columns:1fr}
     .stats{grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
     .stat{padding:10px 6px}
@@ -236,18 +245,23 @@
   <section class="screen" id="home">
     <div class="brand"><span class="kc">🎨 KRUCRAFT</span></div>
     <div class="banner">
-      <div class="emoji">✖️🔢</div>
-      <h1>เก่งสูตรคูณ คิดสนุก</h1>
-      <p>ฝึกท่องแม่สูตรคูณ 2–12</p>
+      <div class="emoji">➕➖✖️➗</div>
+      <h1>คิดเลขสนุก</h1>
+      <p>ฝึกบวก ลบ คูณ หาร 2–12</p>
     </div>
 
     <div class="card">
-      <div class="label">1️⃣ เลือกแม่สูตรคูณ</div>
+      <div class="label">1️⃣ เลือกเลขหลัก</div>
       <div class="tables" id="tables"></div>
     </div>
 
     <div class="card">
-      <div class="label">2️⃣ เลือกวิธีเล่น</div>
+      <div class="label">2️⃣ เลือกเครื่องหมาย</div>
+      <div class="ops" id="ops"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">3️⃣ เลือกวิธีเล่น</div>
       <div class="modes">
         <button class="mbtn sel" data-mode="tap"><span class="ic">👆</span>โหมดแตะ</button>
         <button class="mbtn" data-mode="cam"><span class="ic">📷</span>โหมดกล้อง<br><small style="font-weight:400">ยกมือเลือก</small></button>
@@ -256,7 +270,7 @@
     </div>
 
     <div class="card">
-      <div class="label">3️⃣ เลือกเวลา</div>
+      <div class="label">4️⃣ เลือกเวลา</div>
       <div class="settings">
         <button class="sbtn" data-seconds="60">60 วิ</button>
         <button class="sbtn sel" data-seconds="90">90 วิ</button>
@@ -283,8 +297,8 @@
     <div class="qwrap">
       <div class="boxbonus" id="bonusBox" title="กล่องปริศนา">🎁</div>
       <div class="question" id="question">
-        <div class="mother-tag" id="motherTag">แม่ 2</div>
-        <span id="qA">2</span> <span class="op">×</span> <span id="qB">3</span> <span class="op">=</span> ?
+        <div class="mother-tag" id="motherTag">เลข 2</div>
+        <span id="qA">2</span> <span class="op" id="qOp">×</span> <span id="qB">3</span> <span class="op">=</span> ?
       </div>
       <div class="answers">
         <button class="ans" data-side="left"><span class="side">◀ ซ้าย</span><span class="ring" id="ringL"></span><span id="ans0">6</span></button>
@@ -331,7 +345,8 @@
         <div><b>👆 โหมดแตะ</b> — แตะกล่องคำตอบที่ถูกต้อง (ซ้าย/ขวา) หรือกดปุ่ม <b>A / L</b> บนคีย์บอร์ด</div>
         <div><b>📷 โหมดกล้อง</b> — ยกมือไปทางคำตอบซ้าย/ขวาแล้ว <b>ค้างไว้</b> จนวงเต็ม</div>
         <div><b>🎁 กล่องปริศนา</b> — แตะเก็บเพื่อรับเหรียญโบนัส</div>
-        <div><b>🔥 ตอบถูกติดกัน</b> — ยิ่งต่อเนื่อง ยิ่งได้คะแนนคูณเพิ่ม!</div>
+        <div><b>➕➖✖️➗ เครื่องหมาย</b> — เลือกฝึกเฉพาะบวก ลบ คูณ หาร หรือสุ่มทั้งหมด</div>
+        <div><b>🔥 ตอบถูกติดกัน</b> — ยิ่งต่อเนื่อง ยิ่งได้คะแนนเพิ่ม!</div>
       </div>
       <button class="cta" id="howtoOk">เข้าใจแล้ว ✓</button>
     </div>
@@ -340,7 +355,7 @@
 
 <script>
 /* ============================================================
-   Krucraft • เก่งสูตรคูณ คิดสนุก (แม่ 2–12)
+   Krucraft • คิดเลขสนุก (+ - × ÷)
    ไฟล์เดียวจบ — เอาขึ้น GitHub Pages ได้เลย
    ============================================================ */
 const $ = s => document.querySelector(s);
@@ -348,7 +363,7 @@ const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList
 const rnd = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 
 const state = {
-  mother:2, allMothers:false, mode:'tap',
+  mother:2, allMothers:false, op:'mul', allOps:false, mode:'tap',
   score:0, coins:0, correct:0, wrong:0, streak:0,
   duration:90, timeLeft:90, timer:null, running:false,
   correctIdx:0, correctVal:0, bonusReady:false,
@@ -444,7 +459,7 @@ for(let m=2;m<=12;m++){
   tablesEl.appendChild(b);
 }
 const allBtn=document.createElement('button');
-allBtn.className='tbtn all'; allBtn.textContent='🎲 รวมทุกแม่ (สุ่ม 2–12)';
+allBtn.className='tbtn all'; allBtn.textContent='🎲 สุ่มเลข 2–12';
 allBtn.onclick=()=>selectMother(null,true);
 tablesEl.appendChild(allBtn);
 
@@ -453,6 +468,30 @@ function selectMother(m,all){
   document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('sel'));
   if(all){ allBtn.classList.add('sel'); }
   else { document.querySelector(`.tbtn[data-m="${m}"]`).classList.add('sel'); }
+}
+
+/* ---------- operation buttons ---------- */
+const opDefs = [
+  {id:'add', label:'+'},
+  {id:'sub', label:'−'},
+  {id:'mul', label:'×'},
+  {id:'div', label:'÷'},
+  {id:'all', label:'สุ่ม'}
+];
+const opsEl = $('#ops');
+opDefs.forEach(op=>{
+  const b=document.createElement('button');
+  b.className='opbtn'+(op.id==='mul'?' sel':'')+(op.id==='all'?' all':'');
+  b.textContent=op.label; b.dataset.op=op.id;
+  b.onclick=()=>selectOp(op.id);
+  opsEl.appendChild(b);
+});
+
+function selectOp(op){
+  state.allOps = op==='all';
+  state.op = state.allOps ? 'mul' : op;
+  document.querySelectorAll('.opbtn').forEach(x=>x.classList.remove('sel'));
+  document.querySelector(`.opbtn[data-op="${op}"]`).classList.add('sel');
 }
 
 /* ---------- mode buttons ---------- */
@@ -473,23 +512,54 @@ document.querySelectorAll('.sbtn').forEach(b=>{
 });
 
 /* ---------- question generation ---------- */
-function newQuestion(){
-  const m = state.allMothers ? rnd(2,12) : state.mother;
+function currentOp(){
+  return state.allOps ? ['add','sub','mul','div'][rnd(0,3)] : state.op;
+}
+
+function opSymbol(op){
+  return ({add:'+', sub:'−', mul:'×', div:'÷'})[op] || '×';
+}
+
+function opName(op){
+  return ({add:'บวก', sub:'ลบ', mul:'คูณ', div:'หาร'})[op] || 'คูณ';
+}
+
+function makeProblem(){
+  const base = state.allMothers ? rnd(2,12) : state.mother;
   const n = rnd(1,12);
-  const ans = m*n;
+  const op = currentOp();
+  if(op==='add') return {a:base, b:n, op, ans:base+n};
+  if(op==='sub'){
+    const a = Math.max(base,n), b = Math.min(base,n);
+    return {a, b, op, ans:a-b};
+  }
+  if(op==='div'){
+    const quotient = n;
+    return {a:base*quotient, b:base, op, ans:quotient};
+  }
+  return {a:base, b:n, op:'mul', ans:base*n};
+}
+
+function makeWrongAnswer(ans, problem){
+  const near = [ans+1, ans-1, ans+2, ans-2, ans+problem.b, ans-problem.b, ans+problem.a, ans-problem.a];
+  let pool = near.filter(v=>Number.isInteger(v) && v>=0 && v!==ans);
+  if(!pool.length) pool = [ans+1, ans+2, ans+3].filter(v=>v!==ans);
+  return pool[rnd(0,pool.length-1)];
+}
+
+function newQuestion(){
+  const problem = makeProblem();
+  const ans = problem.ans;
   state.correctVal = ans;
 
-  // plausible distractor
-  let wrong;
-  const tries=[ ans+m, ans-m, ans+n, ans-n, ans+1, ans-1, m*(n+1), m*(n-1) ];
-  do{ wrong = tries[rnd(0,tries.length-1)]; }
-  while(wrong===ans || wrong<0);
+  const wrong = makeWrongAnswer(ans, problem);
 
   state.correctIdx = Math.random()<0.5?0:1;
   const opts=[0,0]; opts[state.correctIdx]=ans; opts[1-state.correctIdx]=wrong;
 
-  $('#qA').textContent=m; $('#qB').textContent=n;
-  $('#motherTag').textContent = state.allMothers ? '🎲 สุ่มทุกแม่' : ('แม่ '+m);
+  $('#qA').textContent=problem.a; $('#qB').textContent=problem.b; $('#qOp').textContent=opSymbol(problem.op);
+  const baseLabel = state.allMothers ? 'สุ่มเลข' : ('เลข '+state.mother);
+  $('#motherTag').textContent = state.allOps ? `🎲 ${baseLabel} • สุ่มเครื่องหมาย` : `${baseLabel} • ${opName(problem.op)}`;
   $('#ans0').textContent=opts[0]; $('#ans1').textContent=opts[1];
 
   document.querySelectorAll('.ans').forEach(a=>{a.classList.remove('correct','wrong'); a.disabled=false;});
