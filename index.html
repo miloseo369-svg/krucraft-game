@@ -164,9 +164,12 @@
   /* camera */
   #cam{position:absolute; bottom:14px; right:14px; width:118px; height:88px; border-radius:14px; overflow:hidden; border:3px solid #fff; box-shadow:0 6px 0 rgba(0,0,0,.2); background:#000; display:none; z-index:5}
   #cam.on{display:block}
-  #cam video,#cam canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
+  #cam video,#cam canvas{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  #cam.mirror video,#cam.mirror canvas{transform:scaleX(-1)}
   #camhint{position:absolute; bottom:108px; right:14px; left:14px; text-align:center; color:#fff; font-family:'Kanit'; font-weight:600; font-size:13px; background:rgba(0,0,0,.35); padding:6px 10px; border-radius:12px; display:none; z-index:5}
   #camhint.on{display:block}
+  #flipCam{position:absolute; bottom:14px; left:14px; z-index:6; display:none; border:none; border-radius:16px; background:rgba(255,255,255,.95); color:var(--ink); font-family:'Kanit'; font-weight:700; font-size:14px; padding:10px 12px; box-shadow:0 4px 0 rgba(0,0,0,.16); cursor:pointer}
+  #flipCam.on{display:block}
 
   /* overlays */
   .overlay{position:absolute; inset:0; background:rgba(30,20,70,.75); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:20; padding:20px}
@@ -291,6 +294,7 @@
 
     <div id="camhint">🖐️ ยกมือไปทางคำตอบ แล้วค้างไว้เพื่อเลือก</div>
     <div id="cam"><video id="video" playsinline muted></video><canvas id="overlay-canvas"></canvas></div>
+    <button id="flipCam" type="button">🔄 กล้องหลัง</button>
   </section>
 
   <!-- PAUSE -->
@@ -600,7 +604,7 @@ $('#howtoOk').onclick=()=>$('#howtoOv').classList.remove('on');
 /* ============================================================
    CAMERA MODE — ยกมือซ้าย/ขวา ค้างไว้เพื่อเลือก (MediaPipe Hands)
    ============================================================ */
-let hands=null, camStream=null, camRAF=null, mpLoaded=false, cameraToken=0;
+let hands=null, camStream=null, camRAF=null, mpLoaded=false, cameraToken=0, cameraFacing='user';
 let hover=null, holdT=0; const HOLD_NEED=0.9; // วินาทีที่ต้องค้าง
 
 async function loadMediaPipe(){
@@ -616,8 +620,10 @@ async function loadMediaPipe(){
 
 async function startCamera(){
   const token=++cameraToken;
-  $('#cam').classList.add('on'); $('#camhint').classList.add('on');
-  $('#camhint').textContent='กำลังเตรียมกล้อง… ถ้าไม่อนุญาตกล้อง ยังแตะคำตอบได้';
+  $('#cam').classList.add('on'); $('#flipCam').classList.add('on'); $('#camhint').classList.add('on');
+  $('#cam').classList.toggle('mirror', cameraFacing==='user');
+  $('#flipCam').textContent = cameraFacing==='user' ? '🔄 กล้องหลัง' : '🔄 กล้องหน้า';
+  $('#camhint').textContent=`กำลังเตรียม${cameraFacing==='user'?'กล้องหน้า':'กล้องหลัง'}… ถ้าไม่อนุญาตกล้อง ยังแตะคำตอบได้`;
   if(!canUseCamera()){
     $('#camhint').textContent='⚠️ เบราว์เซอร์นี้เปิดกล้องไม่ได้ — ใช้การแตะแทนได้เลย';
     return;
@@ -629,11 +635,14 @@ async function startCamera(){
     return;
   }
   try{
-    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320,height:240}});
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:cameraFacing},width:{ideal:640},height:{ideal:480}},
+      audio:false
+    });
     if(token!==cameraToken || state.mode!=='cam' || !state.running){ stopCamera(); return; }
     const v=$('#video'); v.srcObject=camStream; await v.play();
     if(token!==cameraToken || state.mode!=='cam' || !state.running){ stopCamera(); return; }
-    $('#camhint').textContent='🖐️ ยกมือไปทางคำตอบ แล้วค้างไว้เพื่อเลือก';
+    $('#camhint').textContent=`🖐️ ${cameraFacing==='user'?'ยกมือไปทางคำตอบ แล้วค้างไว้เพื่อเลือก':'ใช้กล้องหลังแล้วชี้มือไปซ้าย/ขวาของจอ'}`;
 
     hands = new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
     hands.setOptions({maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.6, minTrackingConfidence:0.5});
@@ -660,13 +669,13 @@ function onHands(res){
   let newHover=null;
   if(res.multiHandLandmarks && res.multiHandLandmarks.length){
     const lm=res.multiHandLandmarks[0];
-    // ใช้ตำแหน่งฝ่ามือ (จุด 9) — วิดีโอ mirror อยู่ จึงกลับด้าน
+    // ใช้ตำแหน่งฝ่ามือ (จุด 9) — กล้องหน้าถูก mirror ให้เหมือนกระจก
     const palm=lm[9];
-    const xMirror = 1 - palm.x;          // 0 = ซ้ายจอ, 1 = ขวาจอ
-    newHover = xMirror < 0.5 ? 0 : 1;    // 0 = คำตอบซ้าย, 1 = คำตอบขวา
+    const screenX = cameraFacing==='user' ? 1 - palm.x : palm.x; // 0 = ซ้ายจอ, 1 = ขวาจอ
+    newHover = screenX < 0.5 ? 0 : 1;    // 0 = คำตอบซ้าย, 1 = คำตอบขวา
     // วาดจุดมือ
     ctx.fillStyle = newHover===0 ? '#38e0a6':'#ffd23f';
-    ctx.beginPath(); ctx.arc((1-palm.x)*cv.width, palm.y*cv.height, 10, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(screenX*cv.width, palm.y*cv.height, 10, 0, Math.PI*2); ctx.fill();
   }
 
   if(!state.running || locked){ resetHold(); return; }
@@ -685,13 +694,24 @@ function resetHold(){ holdT=0; if(!locked){ $('#ringL').style.transform='scaleY(
 
 function stopCamera(){
   cameraToken++;
-  $('#cam').classList.remove('on'); $('#camhint').classList.remove('on');
+  $('#cam').classList.remove('on'); $('#flipCam').classList.remove('on'); $('#camhint').classList.remove('on');
   if(camRAF) cancelAnimationFrame(camRAF);
   camRAF=null;
   if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
   const v=$('#video'); if(v){ v.pause(); v.srcObject=null; }
   hover=null; holdT=0;
 }
+
+$('#flipCam').onclick=async()=>{
+  if(state.mode!=='cam') return;
+  cameraFacing = cameraFacing==='user' ? 'environment' : 'user';
+  if(state.running){
+    stopCamera();
+    await startCamera();
+  }else{
+    $('#flipCam').textContent = cameraFacing==='user' ? '🔄 กล้องหลัง' : '🔄 กล้องหน้า';
+  }
+};
 
 /* ---------- loading intro ---------- */
 (function boot(){
